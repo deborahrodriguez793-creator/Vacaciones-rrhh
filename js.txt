@@ -1,0 +1,100 @@
+const input = document.getElementById('busqueda');
+const nombres = document.querySelectorAll('.nombre-card');
+input.addEventListener('input', () => {
+  const filtro = input.value.toLowerCase();
+  nombres.forEach(n => {
+    const txt = n.textContent.toLowerCase();
+    n.style.display = txt.includes(filtro) ? 'block' : 'none';
+  });
+});
+
+const toggleBtn = document.getElementById('toggleCalendar');
+const calWrap = document.getElementById('calendarWrapper');
+toggleBtn.addEventListener('click', () => {
+  const isOpen = calWrap.style.display === 'block';
+  calWrap.style.display = isOpen ? 'none' : 'block';
+  calWrap.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+});
+document.addEventListener('click', (e) => {
+  if (!calWrap.contains(e.target) && !toggleBtn.contains(e.target)) {
+    calWrap.style.display = 'none';
+    calWrap.setAttribute('aria-hidden', 'true');
+  }
+});
+
+const monthYear = document.getElementById('monthYear');
+const calendarGrid = document.getElementById('calendarGrid');
+const prevBtn = document.getElementById('prevMonth');
+const nextBtn = document.getElementById('nextMonth');
+
+let today = new Date();
+let currentMonth = today.getMonth();
+let currentYear = today.getFullYear();
+
+const importantDates = [
+  '2025-01-01','2025-04-16','2025-05-01','2025-06-30','2025-09-15',
+  '2025-10-20','2025-11-01','2025-12-24','2025-12-25'
+];
+
+function renderCalendar(month, year) {
+  calendarGrid.innerHTML = '';
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  monthYear.textContent = `${monthNames[month]} ${year}`;
+
+  const weekDays = ['D','L','M','M','J','V','S'];
+  weekDays.forEach(d => {
+    const cell = document.createElement('div');
+    cell.textContent = d;
+    cell.style.fontWeight = 'bold';
+    calendarGrid.appendChild(cell);
+  });
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.classList.add('calendar-day','empty');
+    calendarGrid.appendChild(empty);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const cell = document.createElement('div');
+    cell.textContent = d;
+    cell.classList.add('calendar-day');
+
+    const dateString = `${year}-${String(month + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+    if (isToday) cell.classList.add('today');
+    if (importantDates.includes(dateString)) cell.classList.add('important');
+
+    calendarGrid.appendChild(cell);
+  }
+}
+
+prevBtn.addEventListener('click', () => {
+  currentMonth--;
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderCalendar(currentMonth, currentYear);
+});
+nextBtn.addEventListener('click', () => {
+  currentMonth++;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  renderCalendar(currentMonth, currentYear);
+});
+
+renderCalendar(currentMonth, currentYear);
+
+const reminderBox = document.getElementById('reminderBox');
+function checkReminders() {
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+  const tomorrowISO = tomorrow.toISOString().split('T')[0];
+  if (importantDates.includes(tomorrowISO)) {
+    reminderBox.textContent = `⚠️ Recuerda: Mañana (${tomorrow.toLocaleDateString()}) hay un evento importante.`;
+    reminderBox.style.display = 'block';
+    setTimeout(() => reminderBox.style.display = 'none', 10000);
+  }
+}
+checkReminders();

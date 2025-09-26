@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro de Vacaciones - Hélder Manuel García Ordóñez</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f4f6fa;
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .tabla-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 6px 30px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+      max-width: 1000px;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2d3436;
+      margin-bottom: 30px;
+      font-size: 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #dfe6e9;
+      padding: 6px;
+      text-align: center;
+    }
+
+    th {
+      background: #6c5ce7;
+      color: white;
+      font-weight: 500;
+    }
+
+    tr:nth-child(even) {
+      background: #f8f8f8;
+    }
+
+    input[type="text"] {
+      width: 70px;
+      padding: 4px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      text-align: center;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    input.dias-gozados {
+      background: #dfe6e9;
+      font-weight: bold;
+      color: #2d3436;
+    }
+
+    .total-final {
+      text-align: right;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 15px;
+      color: #2d3436;
+    }
+
+    @media (max-width: 768px) {
+      input[type="text"] {
+        width: 55px;
+      }
+      th, td {
+        font-size: 12px;
+        padding: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="tabla-container">
+    <h1>Registro de Vacaciones - Hélder Manuel García Ordóñez</h1>
+    <table id="tabla-vacaciones">
+      <thead>
+        <tr>
+          <th>Año</th>
+          <th colspan="20">Fechas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Rellenar por año -->
+  <tr data-year="2018">
+          <td>2018</td>
+   <td><input type="text" data-key="2018-1"</td>
+   <td><input type="text" data-key="2018-2"></td>
+   <td><input type="text" data-key="2018-3"></td>
+   <td><input type="text" data-key="2018-4"></td>
+   <td><input type="text" data-key="2018-5"></td>
+   <td><input type="text" data-key="2018-6"></td>
+   <td><input type="text" data-key="2018-7"></td>
+   <td><input type="text" data-key="2018-8"></td>
+   <td><input type="text" data-key="2018-9"></td>
+   <td><input type="text" data-key="2018-10"></td>
+   <td><input type="text" data-key="2018-11"></td>
+   <td><input type="text" data-key="2018-12"></td>
+   <td><input type="text" data-key="2018-13"></td>
+   <td><input type="text" data-key="2018-14"></td>
+   <td><input type="text" data-key="2018-15"></td>
+   <td><input type="text" data-key="2018-16"></td>
+   <td><input type="text" data-key="2018-17"></td>
+   <td><input type="text" data-key="2018-18"></td>
+   <td><input type="text" data-key="2018-19"></td>
+   <td><input type="text" readonly class="dias-gozados"></td>
+  <tr data-year="2019">
+          <td>2019</td>
+   <td><input type="text" data-key="2019-1"</td>
+   <td><input type="text" data-key="2019-2"></td>
+   <td><input type="text" data-key="2019-3"></td>
+   <td><input type="text" data-key="2019-4"></td>
+   <td><input type="text" data-key="2019-5"></td>
+   <td><input type="text" data-key="2019-6"></td>
+   <td><input type="text" data-key="2019-7"></td>
+   <td><input type="text" data-key="2019-8"></td>
+   <td><input type="text" data-key="2019-9"></td>
+   <td><input type="text" data-key="2019-10"></td>
+   <td><input type="text" data-key="2019-11"></td>
+   <td><input type="text" data-key="2019-12"></td>
+   <td><input type="text" data-key="2019-13"></td>
+   <td><input type="text" data-key="2019-14"></td>
+   <td><input type="text" data-key="2019-15"></td>
+   <td><input type="text" data-key="2019-16"></td>
+   <td><input type="text" data-key="2019-17"></td>
+   <td><input type="text" data-key="2019-18"></td>
+   <td><input type="text" data-key="2019-19"></td>
+   <td><input type="text" readonly class="dias-gozados"></td>
+  <tr data-year="2020">
+          <td>2020</td>
+   <td><input type="text" data-key="2020-1"</td>
+   <td><input type="text" data-key="2020-2"></td>
+   <td><input type="text" data-key="2020-3"></td>
+   <td><input type="text" data-key="2020-4"></td>
+   <td><input type="text" data-key="2020-5"></td>
+   <td><input type="text" data-key="2020-6"></td>
+   <td><input type="text" data-key="2020-7"></td>
+   <td><input type="text" data-key="2020-8"></td>
+   <td><input type="text" data-key="2020-9"></td>
+   <td><input type="text" data-key="2020-10"></td>
+   <td><input type="text" data-key="2020-11"></td>
+   <td><input type="text" data-key="2020-12"></td>
+   <td><input type="text" data-key="2020-13"></td>
+   <td><input type="text" data-key="2020-14"></td>
+   <td><input type="text" data-key="2020-15"></td>
+   <td><input type="text" data-key="2020-16"></td>
+   <td><input type="text" data-key="2020-17"></td>
+   <td><input type="text" data-key="2020-18"></td>
+   <td><input type="text" data-key="2020-19"></td>
+   <td><input type="text" readonly class="dias-gozados"></td>
+        <tr data-year="2021">
+          <td>2021</td>
+          <td><input type="text" data-key="2021-1"></td>
+          <td><input type="text" data-key="2021-2"></td>
+          <td><input type="text" data-key="2021-3"></td>
+          <td><input type="text" data-key="2021-4"></td>
+          <td><input type="text" data-key="2021-5" ></td>
+          <td><input type="text" data-key="2021-6"></td>
+          <td><input type="text" data-key="2021-7"></td>
+          <td><input type="text" data-key="2021-8"></td>
+          <td><input type="text" data-key="2021-9"></td>
+          <td><input type="text" data-key="2021-10"></td>
+          <td><input type="text" data-key="2021-11"></td>
+          <td><input type="text" data-key="2021-12"></td> 
+          <td><input type="text" data-key="2021-13"></td>
+          <td><input type="text" data-key="2021-14"></td>
+          <td><input type="text" data-key="2021-15"></td>
+          <td><input type="text" data-key="2021-16"></td>
+          <td><input type="text" data-key="2021-17"></td>
+          <td><input type="text" data-key="2021-18"></td>
+          <td><input type="text" data-key="2021-19"></td>
+
+
+
+
+          <td><input type="text" readonly class="dias-gozados"></td>
+        </tr>
+        <tr data-year="2022">
+          <td>2022</td>
+          <td><input type="text" data-key="2022-1"></td>
+          <td><input type="text" data-key="2022-2"></td>
+          <td><input type="text" data-key="2022-3"></td>
+          <td><input type="text" data-key="2022-4"></td>
+          <td><input type="text" data-key="2022-5"></td>
+          <td><input type="text" data-key="2022-6"></td>
+          <td><input type="text" data-key="2022-7"></td>
+          <td><input type="text" data-key="2022-8"></td>
+          <td><input type="text" data-key="2022-9"></td>
+          <td><input type="text" data-key="2022-10"></td>
+          <td><input type="text" data-key="2022-11"></td>
+          <td><input type="text" data-key="2022-12"></td>
+          <td><input type="text" data-key="2022-13"></td>
+          <td><input type="text" data-key="2022-14"></td>
+          <td><input type="text" data-key="2022-15"></td>
+<td><input type="text" data-key="2022-16"></td>
+<td><input type="text" data-key="2022-17"></td>
+<td><input type="text" data-key="2022-18"></td>
+<td><input type="text" data-key="2022-19"></td>
+          <td><input type="text" readonly class="dias-gozados"></td>
+        </tr>
+        <tr data-year="2023">
+          <td>2023</td>
+          <td><input type="text" data-key="2023-1"></td>
+          <td><input type="text" data-key="2023-2"></td>
+          <td><input type="text" data-key="2023-3"></td>
+          <td><input type="text" data-key="2023-4"></td>
+          <td><input type="text" data-key="2023-5"></td>
+          <td><input type="text" data-key="2023-6"></td>
+          <td><input type="text" data-key="2023-7"></td>
+          <td><input type="text" data-key="2023-8"></td>
+          <td><input type="text" data-key="2023-9"></td>
+          <td><input type="text" data-key="2023-10"></td>
+          <td><input type="text" data-key="2023-11"></td>
+          <td><input type="text" data-key="2023-12"></td>
+          <td><input type="text" data-key="2023-13"></td>
+          <td><input type="text" data-key="2023-14"></td>
+          <td><input type="text" data-key="2023-15"></td>
+          <td><input type="text" data-key="2023-16"></td>
+          <td><input type="text" data-key="2023-17"></td>
+          <td><input type="text" data-key="2023-18"></td>
+          <td><input type="text" data-key="2023-19"></td>
+          <td><input type="text" readonly class="dias-gozados"></td>
+        </tr>
+        <tr data-year="2024">
+          <td>2024</td>
+          <td><input type="text" data-key="2024-1""></td>
+          <td><input type="text" data-key="2024-2"></td>
+          <td><input type="text" data-key="2024-3"></td>
+          <td><input type="text" data-key="2024-4"></td>
+          <td><input type="text" data-key="2024-5"></td>
+          <td><input type="text" data-key="2024-6"></td>
+          <td><input type="text" data-key="2024-7"></td>
+          <td><input type="text" data-key="2024-8"></td>
+          <td><input type="text" data-key="2024-9"></td>
+          <td><input type="text" data-key="2024-10"></td>
+          <td><input type="text" data-key="2024-11"></td>
+          <td><input type="text" data-key="2024-12"></td>
+          <td><input type="text" data-key="2024-13"></td>
+          <td><input type="text" data-key="2024-14"></td>
+          <td><input type="text" data-key="2024-15"></td>
+          <td><input type="text" data-key="2024-16"></td>
+          <td><input type="text" data-key="2024-17"></td>
+          <td><input type="text" data-key="2024-18"></td>
+          <td><input type="text" data-key="2024-19"></td>
+          <td><input type="text" readonly class="dias-gozados"></td>
+        </tr>
+        <tr data-year="2025">
+          <td>2025</td>
+          <td><input type="text" data-key="2025-1"></td>
+          <td><input type="text" data-key="2025-2"></td>
+          <td><input type="text" data-key="2025-3"></td>
+          <td><input type="text" data-key="2025-4"></td>
+          <td><input type="text" data-key="2025-5"></td>
+          <td><input type="text" data-key="2025-6"></td>
+          <td><input type="text" data-key="2025-7"></td>
+          <td><input type="text" data-key="2025-8"></td>
+          <td><input type="text" data-key="2025-9"></td>
+          <td><input type="text" data-key="2025-10"></td>
+          <td><input type="text" data-key="2025-11"></td>
+          <td><input type="text" data-key="2025-12"></td>
+          <td><input type="text" data-key="2025-13"></td>
+          <td><input type="text" data-key="2025-14"></td>
+          <td><input type="text" data-key="2025-15"></td>
+          <td><input type="text" data-key="2025-16"></td>
+          <td><input type="text" data-key="2025-17"></td>
+          <td><input type="text" data-key="2025-18"></td>
+          <td><input type="text" data-key="2025-19"></td>
+          <td><input type="text" readonly class="dias-gozados"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="total-final">
+      Total general de días gozados: <span id="total-general">0</span>
+    </div>
+    <div class="total-final">
+      Días generados (años con datos × 15): <span id="total-generados">0</span><br>
+      Días disponibles restantes: <span id="dias-restantes">0</span>
+    </div>
+  </div>
+
+  <script>
+    function actualizarDiasPorFila(fila) {
+      const inputs = fila.querySelectorAll('input[type="text"]:not(.dias-gozados)');
+      let dias = 0;
+      inputs.forEach(input => {
+        if (input.value.trim() !== "") dias++;
+      });
+      fila.querySelector('.dias-gozados').value = dias;
+      return dias;
+    }
+
+    function actualizarTodos() {
+      let totalGeneral = 0;
+      let añosConDatos = 0;
+      const añosValidos = [2018,2019,2020,2021, 2022, 2023, 2024];
+
+      document.querySelectorAll("tr[data-year]").forEach(fila => {
+        const year = parseInt(fila.dataset.year);
+        const dias = actualizarDiasPorFila(fila);
+        totalGeneral += dias;
+
+        if (añosValidos.includes(year)) {
+          const inputs = fila.querySelectorAll('input[type="text"]:not(.dias-gozados)');
+          const tieneDatos = Array.from(inputs).some(input => input.value.trim() !== "");
+          if (tieneDatos) añosConDatos++;
+        }
+      });
+
+      document.getElementById("total-general").textContent = totalGeneral;
+
+      const totalGenerados = añosConDatos * 15;
+      const diasRestantes = totalGenerados - totalGeneral;
+
+      document.getElementById("total-generados").textContent = `${añosConDatos} × 15 = ${totalGenerados}`;
+      document.getElementById("dias-restantes").textContent = diasRestantes;
+    }
+
+    // Guardar y cargar progreso usando localStorage
+    document.querySelectorAll("tr[data-year] input[type='text']").forEach(input => {
+      const key = input.dataset.key;
+      // Cargar valor si existe
+      if(localStorage.getItem(key)) input.value = localStorage.getItem(key);
+      input.addEventListener("input", () => {
+        localStorage.setItem(key, input.value);
+        actualizarTodos();
+      });
+    });
+
+    window.onload = actualizarTodos;
+  </script>
+</body>
+</html>

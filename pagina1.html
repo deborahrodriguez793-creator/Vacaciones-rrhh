@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registro de Vacaciones - Jaqueline</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: #f4f6fa;
+    margin: 0;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .tabla-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.1);
+    padding: 30px;
+    max-width: 1000px;
+    width: 100%;
+    overflow-x: auto;
+  }
+  h1 {
+    text-align: center;
+    color: #2d3436;
+    margin-bottom: 30px;
+    font-size: 24px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid #dfe6e9;
+    padding: 6px;
+    text-align: center;
+  }
+  th {
+    background: #33cccc;
+    color: white;
+    font-weight: 500;
+  }
+  tr:nth-child(even) { background: #f8f8f8; }
+  input[type="text"] {
+    width: 70px;
+    padding: 4px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+  }
+  input.dias-gozados {
+    background: #dfe6e9;
+    font-weight: bold;
+    color: #2d3436;
+  }
+  .btn-delete {
+    background: #d63031;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .btn-delete:hover { background: #c0392b; }
+  .btn-add {
+    margin: 20px 0;
+    padding: 10px 16px;
+    background: #0984e3;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-add:hover { background: #074ea3; }
+  .total-final {
+    text-align: right;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 15px;
+    color: #2d3436;
+  }
+  @media (max-width: 768px) {
+    input[type="text"] { width: 55px; }
+    th, td { font-size: 12px; padding: 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="tabla-container">
+  <h1>Registro de Vacaciones - Jaqueline Davila</h1>
+
+  <button class="btn-add" id="btnAgregar">➕ Agregar año</button>
+
+  <table id="tabla-vacaciones">
+    <thead>
+      <tr>
+        <th>Año</th>
+        <th colspan="15">Fechas</th>
+        <th>Días gozados</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Filas se agregan dinámicamente -->
+    </tbody>
+  </table>
+
+  <div class="total-final" style="display:none;">
+    Total general de días gozados: <span id="total-general">0</span>
+  </div>
+  <div class="total-final" style="display:none;">
+    Días generados (años con datos × 15): <span id="total-generados">0</span><br>
+    Días disponibles restantes: <span id="dias-restantes">0</span>
+  </div>
+
+  <div class="total-final" style="margin-top:20px;">
+    <center><u>Cálculo Real según fecha de ingreso</u><br></center>
+    <center>Días acumulados desde 26/10/2021 hasta hoy: <span id="dias-acumulados">0</span><br></center>
+    <center>Días gozados: <span id="dias-gozados-reales">0</span><br></center>
+    <center>Días disponibles reales: <span id="dias-disponibles-reales">0</span></center>
+  </div>
+</div>
+
+<script>
+const fechaIngreso = new Date(2021, 9, 26); // 26/10/2021
+const STORAGE_KEY = "añosVacaciones";
+
+function crearFila(year, guardar = true) {
+  const tr = document.createElement('tr');
+  tr.dataset.year = year;
+  let html = `<td>${year}</td>`;
+  for (let i = 1; i <= 15; i++) {
+    html += `<td><input type="text" data-key="${year}-${i}"></td>`;
+  }
+  html += `<td><input type="text" readonly class="dias-gozados"></td>
+           <td><button class="btn-delete" onclick="borrarFila(${year})">🗑️</button></td>`;
+  tr.innerHTML = html;
+  document.querySelector('#tabla-vacaciones tbody').appendChild(tr);
+
+  if (guardar) {
+    const años = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (!años.includes(year)) {
+      años.push(year);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(años));
+    }
+  }
+}
+
+function inicializarInputs() {
+  const rows = Array.from(document.querySelectorAll("tbody tr[data-year]"));
+  rows.forEach((row, rowIndex) => {
+    const inputs = Array.from(row.querySelectorAll("input[type='text']:not(.dias-gozados)"));
+    inputs.forEach((input, colIndex) => {
+      input.dataset.row = rowIndex;
+      input.dataset.col = colIndex;
+      const key = input.dataset.key;
+      if (key && localStorage.getItem(key) !== null) input.value = localStorage.getItem(key);
+      input.addEventListener("input", () => {
+        if (key) localStorage.setItem(key, input.value);
+        actualizarTodos();
+      });
+      input.addEventListener("keydown", manejarFlechasEnter);
+    });
+  });
+}
+
+function manejarFlechasEnter(e) {
+  const input = e.target;
+  const row = parseInt(input.dataset.row, 10);
+  const col = parseInt(input.dataset.col, 10);
+  let target;
+  if (e.key === "ArrowRight") target = document.querySelector(`input[data-row="${row}"][data-col="${col + 1}"]`);
+  else if (e.key === "ArrowLeft") target = document.querySelector(`input[data-row="${row}"][data-col="${col - 1}"]`);
+  else if (e.key === "ArrowDown") target = document.querySelector(`input[data-row="${row + 1}"][data-col="${col}"]`);
+  else if (e.key === "ArrowUp") target = document.querySelector(`input[data-row="${row - 1}"][data-col="${col}"]`);
+  else if (e.key === "Enter") target = document.querySelector(`input[data-row="${row + 1}"][data-col="${col}"]`);
+  if (target) {
+    e.preventDefault();
+    target.focus();
+    target.select && target.select();
+  }
+}
+
+function actualizarDiasPorFila(fila) {
+  const inputs = fila.querySelectorAll('input[type="text"]:not(.dias-gozados)');
+  let dias = 0;
+  inputs.forEach(input => {
+    if (input.value.trim() !== "") dias++;
+  });
+  const diasInput = fila.querySelector('.dias-gozados');
+  if (diasInput) diasInput.value = dias;
+  return dias;
+}
+
+// Función exacta: todos los meses = 30 días
+function calcularDiasAcumulados() {
+  const hoy = new Date();
+  let diasVacaciones = 0;
+
+  // Primer mes: octubre 2021, solo 4 días trabajados
+  diasVacaciones += 4 * 0.041666;
+
+  // Meses completos desde noviembre 2021 hasta el mes anterior al actual
+  let años = hoy.getFullYear() - 2021;
+  let mesesTotales = años * 12 + hoy.getMonth() - 10; // 10 = octubre
+  diasVacaciones += mesesTotales * 30 * 0.041666;
+
+  // Mes actual: solo hasta hoy
+  diasVacaciones += hoy.getDate() * 0.041666;
+
+  return diasVacaciones;
+}
+
+function actualizarTodos() {
+  let totalGeneral = 0;
+  const rows = document.querySelectorAll("tr[data-year]");
+  rows.forEach(fila => totalGeneral += actualizarDiasPorFila(fila));
+
+  const añosConDatos = Array.from(rows).filter(fila =>
+    Array.from(fila.querySelectorAll('input[type="text"]:not(.dias-gozados)'))
+         .some(input => input.value.trim() !== "")
+  ).length;
+
+  const totalGenerados = añosConDatos * 15;
+  const diasRestantes = totalGenerados - totalGeneral;
+
+  document.getElementById("total-generados").textContent = `${añosConDatos} × 15 = ${totalGenerados}`;
+  document.getElementById("total-general").textContent = totalGeneral;
+  document.getElementById("dias-restantes").textContent = diasRestantes;
+
+  const diasAcumulados = calcularDiasAcumulados();
+  document.getElementById("dias-acumulados").textContent = diasAcumulados.toFixed(2);
+  document.getElementById("dias-gozados-reales").textContent = totalGeneral;
+  document.getElementById("dias-disponibles-reales").textContent = (diasAcumulados - totalGeneral).toFixed(2);
+}
+
+function borrarFila(anio) {
+  if (!confirm(`¿Seguro que quieres borrar los datos del año ${anio}?`)) return;
+  const fila = document.querySelector(`tr[data-year="${anio}"]`);
+  if (!fila) return;
+  const inputs = fila.querySelectorAll("input[type='text']:not(.dias-gozados)");
+  inputs.forEach(input => {
+    const key = input.dataset.key;
+    input.value = "";
+    if (key) localStorage.removeItem(key);
+  });
+  const años = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").filter(a => a !== anio);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(años));
+  fila.remove();
+  actualizarTodos();
+}
+
+document.getElementById("btnAgregar").addEventListener("click", () => {
+  const años = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  const newYear = años.length ? Math.max(...años) + 1 : new Date().getFullYear();
+  crearFila(newYear);
+  inicializarInputs();
+  actualizarTodos();
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  const añosGuardados = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (añosGuardados.length === 0) {
+    crearFila(2021);
+  } else {
+    añosGuardados.sort((a,b)=>a-b).forEach(a => crearFila(a, false));
+  }
+  inicializarInputs();
+  actualizarTodos();
+});
+</script>
+</body>
+</html>

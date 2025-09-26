@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Lista de Empleados</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+    :root {
+      --color-primary: #33cccc;
+      --color-accent: #33cccc;
+      --color-bg-light: #e0f2fe;
+      --color-panel-bg: #ffffff;
+      --color-text-dark: #333333;
+      --border-radius: 12px;
+      --box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background-color: var(--color-bg-light);
+      color: var(--color-text-dark);
+    }
+
+    header {
+      background: url('pexels-apasaric-325185.jpg') center/cover no-repeat;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      padding-left: 30px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    header img { height: 80px; cursor: pointer; }
+
+    main {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 50px 20px;
+      gap: 30px;
+    }
+
+    .cuadro {
+      background: var(--color-panel-bg);
+      padding: 30px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      width: 350px;
+      border-top: 5px solid var(--color-accent);
+    }
+    .cuadro h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: var(--color-primary);
+    }
+
+    .busqueda-container { position: relative; margin-bottom: 20px; }
+    .busqueda {
+      width: 100%;
+      padding: 12px 15px 12px 40px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    .busqueda-container i {
+      position: absolute;
+      left: 15px; top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+    }
+
+    .lista-nombres {
+      max-height: 450px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+    .nombre-card {
+      display: block;
+      padding: 12px 15px;
+      margin-bottom: 8px;
+      background: #f9fafb;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--color-text-dark);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      transition: 0.2s;
+    }
+    .nombre-card:hover {
+      background: #eef2ff;
+      transform: translateY(-2px);
+    }
+
+    .visor {
+      flex: 1;
+      min-height: 600px;
+      border: 2px solid var(--color-accent);
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      background: var(--color-panel-bg);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      color: #777;
+      background: #f1f5f9;
+      margin-top: 30px;
+    }
+
+    /* Botón calendario flotante */
+    .toggle-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--color-accent);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 55px;
+      height: 55px;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: var(--box-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    /* Botón Gmail flotante */
+    .gmail-btn {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      background: #ea4335;
+      color: #fff;
+      border-radius: 50%;
+      width: 55px;
+      height: 55px;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--box-shadow);
+      text-decoration: none;
+      z-index: 1100;
+      transition: transform 0.2s;
+    }
+    .gmail-btn:hover {
+      transform: scale(1.1);
+      background: #d93025;
+    }
+
+    /* Calendario flotante */
+    .calendar-wrapper {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 300px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      padding: 15px;
+      font-size: 14px;
+      display: none;
+      z-index: 999;
+    }
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .calendar-header button {
+      background: var(--color-accent);
+      border: none;
+      color: #fff;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .calendar-day {
+      padding: 6px;
+      border-radius: 6px;
+    }
+    .calendar-day.today { background: var(--color-accent); color: #fff; font-weight: bold; }
+    .calendar-day.important { background: #ffcc00; color: #000; font-weight: bold; }
+    .calendar-day.empty { background: none; }
+
+    /* Recordatorio */
+    .reminder-box {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #ffcc00;
+      color: #000;
+      padding: 15px 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      z-index: 2000;
+      display: none;
+      animation: fadeIn 0.5s ease-out;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-10px);}
+      to   {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="Listado.html">
+      <img src="LogoDoriplast2025 (1).png" alt="Logo Doriplast">
+    </a>
+  </header>
+
+  <main>
+    <div class="cuadro">
+      <h2>Lista de Empleados</h2>
+      <div class="busqueda-container">
+        <input type="text" class="busqueda" id="busqueda" placeholder="Buscar nombre...">
+        <i class="fas fa-search"></i>
+      </div>
+
+      <div class="lista-nombres">
+         <!-- === TODOS LOS NOMBRES DE EMPLEADOS === -->
+        <a href="pagina1.html" class="nombre-card" target="visor"><span>Jaqueline Karina Pelen Dávila</span></a>
+        <a href="pagina2.html" class="nombre-card" target="visor"><span>Wilson Humberto Jiménez Álvarez</span></a>
+        <a href="pagina3.html" class="nombre-card" target="visor"><span>Helder Manuel García Ordóñez</span></a>
+        <a href="pagina4.html" class="nombre-card" target="visor"><span>Víctor Alfonso Rabanales González</span></a>
+        <a href="pagina5.html" class="nombre-card" target="visor"><span>María Teresa Bautista Carreto</span></a>
+        <a href="pagina6.html" class="nombre-card" target="visor"><span>José Rodolfo Peralta Ortiz</span></a>
+        <a href="pagina7.html" class="nombre-card" target="visor"><span>Brian Stuarth Ochoa Rentes</span></a>
+        <a href="pagina8.html" class="nombre-card" target="visor"><span>Elder Alexander Yat Ruano</span></a>
+        <a href="pagina9.html" class="nombre-card" target="visor"><span>Josué Antonio Estrada González</span></a>
+        <a href="pagina10.html" class="nombre-card" target="visor"><span>Néstor Omar García García</span></a>
+        <a href="pagina11.html" class="nombre-card" target="visor"><span>Agusto Pérez Sunun</span></a>
+        <a href="pagina12.html" class="nombre-card" target="visor"><span>Ronald Estival Monterroso Mansilla</span></a>
+        <a href="pagina13.html" class="nombre-card" target="visor"><span>Bibian Darían Díaz Ortega</span></a>
+        <a href="pagina14.html" class="nombre-card" target="visor"><span>Juan Domingo Aifan Colindres</span></a>
+        <a href="pagina15.html" class="nombre-card" target="visor"><span>Gerber Alexander Paniagua Morales</span></a>
+        <a href="pagina16.html" class="nombre-card" target="visor"><span>Rucel Orlando Rodas Ambrioso</span></a>
+        <a href="pagina17.html" class="nombre-card" target="visor"><span>Maximo Antonio López Sales</span></a>
+        <a href="pagina18.html" class="nombre-card" target="visor"><span>Erick Alexander Lares Crispin</span></a>
+        <a href="pagina19.html" class="nombre-card" target="visor"><span>Juan José Cano Tecún</span></a>
+        <a href="pagina20.html" class="nombre-card" target="visor"><span>Pedro Josué de León Arteaga</span></a>
+        <a href="pagina21.html" class="nombre-card" target="visor"><span>Dulce María Luco Colmenares</span></a>
+        <a href="pagina22.html" class="nombre-card" target="visor"><span>Josué Osbel Yuman Gaitán</span></a>
+        <a href="pagina23.html" class="nombre-card" target="visor"><span>Victor Eladio Pérez Gutierrez</span></a>
+        <a href="pagina24.html" class="nombre-card" target="visor"><span>Simón Vicente Porfirio</span></a>
+        <a href="pagina25.html" class="nombre-card" target="visor"><span>Kevin Estuardo Campos Pérez</span></a>
+        <a href="pagina26.html" class="nombre-card" target="visor"><span>Juan Fernando Tecún Valdez</span></a>
+        <a href="pagina27.html" class="nombre-card" target="visor"><span>Ismael Artemio Rodríguez Lucero</span></a>
+        <a href="pagina28.html" class="nombre-card" target="visor"><span>Byron Estuardo Canel</span></a>
+        <a href="pagina29.html" class="nombre-card" target="visor"><span>Juan Antonio Ambrioso Pineda</span></a>
+        <a href="pagina30.html" class="nombre-card" target="visor"><span>Rogelio Ramiro Ixcoy Lorenzo</span></a>
+        <a href="pagina31.html" class="nombre-card" target="visor"><span>Nelson Francisco López Pérez</span></a>
+        <a href="pagina32.html" class="nombre-card" target="visor"><span>Francisco Manuel Marroquín Cac</span></a>
+        <a href="pagina33.html" class="nombre-card" target="visor"><span>Luis Enrique García Poul</span></a>
+        <a href="pagina34.html" class="nombre-card" target="visor"><span>David Antonio Amesquita</span></a>
+        <a href="pagina35.html" class="nombre-card" target="visor"><span>Ana Rebeca Racana Soto</span></a>
+        <a href="pagina36.html" class="nombre-card" target="visor"><span>Félix Rolando Jacinto López</span></a>
+        <a href="pagina37.html" class="nombre-card" target="visor"><span>Paras Ezequiel Morales Más</span></a>
+        <a href="pagina38.html" class="nombre-card" target="visor"><span>Gabrielle Daniel Jacobo Escobar</span></a>
+        <a href="pagina39.html" class="nombre-card" target="visor"><span>Gerver Yordany Velasquez Raymundo</span></a>
+        <a href="pagina40.html" class="nombre-card" target="visor"><span>Elias Reynaldo Velasquez Súmale</span></a>
+        <a href="pagina41.html" class="nombre-card" target="visor"><span>José Angel Rodríguez Payes</span></a>
+        <a href="pagina42.html" class="nombre-card" target="visor"><span>Janiel Yoel Hernandez Piche</span></a>
+        <a href="pagina43.html" class="nombre-card" target="visor"><span>Abner Javier Rodriguez</span></a>
+        <a href="pagina44.html" class="nombre-card" target="visor"><span>Jorge Enrique Lopez</span></a>
+        <a href="pagina45.html" class="nombre-card" target="visor"><span>Kevin Leonel Tobal López</span></a>
+        <a href="pagina46.html" class="nombre-card" target="visor"><span>Gelder Oved Gomez Y Gomez</span></a>
+        <a href="pagina47.html" class="nombre-card" target="visor"><span>Sergio Enrique Gunera Perez</span></a>
+        <a href="pagina48.html" class="nombre-card" target="visor"><span>Mirsa Amarilis Sazo Sumale</span></a>
+        <a href="pagina49.html" class="nombre-card" target="visor"><span>Luis Felipe Yoc Contreras</span></a>
+        <a href="pagina50.html" class="nombre-card" target="visor"><span>Brayan Alexis Carrillo Escobar</span></a>
+       <a href="pagina50.html" class="nombre-card" target="visor"><span>Santos Carias</span></a>                                                                                      
+   
+      </div>
+    </div>
+
+    <iframe name="visor" class="visor" title="Visor de contenido"></iframe>
+  </main>
+
+  <footer>
+    <p>© 2025 Creado por Doriplast x RRHH - Todos los derechos reservados</p>
+  </footer>
+
+  <!-- Botón flotante del calendario -->
+  <button id="toggleCalendar" class="toggle-btn" aria-label="Abrir calendario">
+    <i class="fas fa-calendar-alt"></i>
+  </button>
+
+  <!-- Calendario flotante -->
+  <div class="calendar-wrapper" id="calendarWrapper" aria-hidden="true">
+    <div class="calendar-header">
+      <button id="prevMonth" aria-label="Mes anterior">&lt;</button>
+      <div id="monthYear" aria-live="polite"></div>
+      <button id="nextMonth" aria-label="Mes siguiente">&gt;</button>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+
+  <!-- Botón Gmail flotante: abre Gmail web directamente -->
+  <a class="gmail-btn"
+     href="https://mail.google.com/mail/?view=cm&fs=1&to=enmazleon382@gmail.com&su=Aviso%20de%20feriado&body=Hola%20equipo,%20mañana%20es%20feriado."
+     target="_blank"
+     aria-label="Enviar correo a empleados">
+     <i class="fab fa-google"></i>
+  </a>
+
+  <!-- Recordatorio -->
+  <div id="reminderBox" class="reminder-box"></div>
+
+  <script>
+    // Buscador
+    const input = document.getElementById('busqueda');
+    const nombres = document.querySelectorAll('.nombre-card');
+    input.addEventListener('input', () => {
+      const filtro = input.value.toLowerCase();
+      nombres.forEach(n => {
+        const txt = n.textContent.toLowerCase();
+        n.style.display = txt.includes(filtro) ? 'block' : 'none';
+      });
+    });
+
+    // Calendario flotante
+    const toggleBtn = document.getElementById('toggleCalendar');
+    const calWrap = document.getElementById('calendarWrapper');
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = calWrap.style.display === 'block';
+      calWrap.style.display = isOpen ? 'none' : 'block';
+      calWrap.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!calWrap.contains(e.target) && !toggleBtn.contains(e.target)) {
+        calWrap.style.display = 'none';
+        calWrap.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    // Generar calendario
+    const monthYear = document.getElementById('monthYear');
+    const calendarGrid = document.getElementById('calendarGrid');
+    const prevBtn = document.getElementById('prevMonth');
+    const nextBtn = document.getElementById('nextMonth');
+
+    let today = new Date();
+    let currentMonth = today.getMonth();
+    let currentYear = today.getFullYear();
+
+    // Fechas importantes
+    const importantDates = [
+      '2025-01-01',
+      '2025-04-16',
+      '2025-05-01',
+      '2025-06-30',
+      '2025-09-15',
+      '2025-10-20',
+      '2025-11-01',
+      '2025-12-24',
+      '2025-12-25',
+      '2026-01-01',
+      '2026-04-16',
+      '2026-05-01',
+      '2026-06-30',
+      '2026-09-15',
+      '2026-10-20',
+      '2026-11-01',
+      '2026-12-24',
+      '2026-12-25',
+      '2027-01-01',
+      '2027-04-16',
+      '2027-05-01',
+      '2027-06-30',
+      '2027-09-15',
+      '2027-10-20',
+      '2027-11-01',
+      '2027-12-24',
+      '2027-12-25'
+    ];
+
+    function renderCalendar(month, year) {
+      calendarGrid.innerHTML = '';
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      monthYear.textContent = `${monthNames[month]} ${year}`;
+
+      const weekDays = ['D','L','M','M','J','V','S'];
+      weekDays.forEach(d => {
+        const cell = document.createElement('div');
+        cell.textContent = d;
+        cell.style.fontWeight = 'bold';
+        calendarGrid.appendChild(cell);
+      });
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.classList.add('calendar-day','empty');
+        calendarGrid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = document.createElement('div');
+        cell.textContent = d;
+        cell.classList.add('calendar-day');
+
+        const dateString = `${year}-${String(month + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+        if (isToday) cell.classList.add('today');
+        if (importantDates.includes(dateString)) cell.classList.add('important');
+
+        calendarGrid.appendChild(cell);
+      }
+    }
+
+    prevBtn.addEventListener('click', () => {
+      currentMonth--;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      renderCalendar(currentMonth, currentYear);
+    });
+    nextBtn.addEventListener('click', () => {
+      currentMonth++;
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderCalendar(currentMonth, currentYear);
+    });
+
+    renderCalendar(currentMonth, currentYear);
+
+    // Recordatorio un día antes
+    const reminderBox = document.getElementById('reminderBox');
+    function checkReminders() {
+      const now = new Date();
+      now.setHours(0,0,0,0);
+      const tomorrow = new Date(now);
+      tomorrow.setDate(now.getDate() + 1);
+      const tomorrowISO = tomorrow.toISOString().split('T')[0];
+      if (importantDates.includes(tomorrowISO)) {
+        reminderBox.textContent = `⚠️ Recuerda: Mañana (${tomorrow.toLocaleDateString()}) hay un evento importante.`;
+        reminderBox.style.display = 'block';
+        setTimeout(() => reminderBox.style.display = 'none', 10000);
+      }
+    }
+    checkReminders();
+  </script>
+
+</body>
+</html>
+
